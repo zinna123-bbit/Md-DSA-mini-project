@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskHeap | Priority Task Manager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">◆</div>
+      <span>TaskHeap</span>
+    </div>
+
+    <p class="menu-label">MENU</p>
+    <nav>
+      <button class="nav-btn active" data-view="dashboard">▦ Dashboard</button>
+      <button class="nav-btn" data-view="tasks">☷ My Tasks</button>
+      <button class="nav-btn" data-view="heap">⌘ Priority Heap</button>
+      <button class="nav-btn" data-view="completed">✓ Completed</button>
+    </nav>
+
+    <p class="menu-label">PRODUCTIVITY</p>
+    <nav>
+      <button class="nav-btn" data-view="focus">◷ Focus Mode</button>
+      <button class="nav-btn" data-view="analytics">▥ Analytics</button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="profile">
+        <div class="avatar">TH</div>
+        <div>
+          <strong>TaskHeap User</strong>
+          <small>Productivity Mode</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="todayDate"></p>
+      </div>
+      <button class="primary-btn" id="openTaskBtn">＋ Add Task</button>
+    </header>
+
+    <section id="dashboardView" class="view">
+      <div class="welcome">
+        <div>
+          <p class="eyebrow">YOUR PRODUCTIVITY SPACE</p>
+          <h2>Make every task count. <span>✦</span></h2>
+          <p>Focus on what matters most today.</p>
+        </div>
+        <div class="welcome-symbol">⚡</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">☷</div>
+          <p>Total Tasks</p>
+          <h2 id="totalCount">0</h2>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">◷</div>
+          <p>Pending</p>
+          <h2 id="pendingCount">0</h2>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <p>Completed</p>
+          <h2 id="completedCount">0</h2>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">⚡</div>
+          <p>XP Earned</p>
+          <h2 id="xpCount">0</h2>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Priority Tasks</h3>
+              <p>Your most important tasks first</p>
+            </div>
+            <button class="text-btn" data-jump="tasks">View all →</button>
+          </div>
+          <div id="priorityPreview"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Today's Progress</h3>
+              <p>Keep moving forward</p>
+            </div>
+          </div>
+          <div class="progress-circle" id="progressCircle">
+            <div class="circle-inner">
+              <strong id="progressPercent">0%</strong>
+              <small>Completed</small>
+            </div>
+          </div>
+          <div class="progress-stats">
+            <span>Completed</span>
+            <strong id="progressText">0 of 0 tasks</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Priority Queue Preview</h3>
+            <p>Min-Heap structure</p>
+          </div>
+          <button class="text-btn" data-jump="heap">Explore Heap →</button>
+        </div>
+        <div id="miniHeap" class="heap-container"></div>
+      </div>
+    </section>
+
+    <section id="tasksView" class="view hidden">
+      <div class="panel">
+        <div class="toolbar">
+          <input id="searchInput" type="search" placeholder="Search tasks...">
+          <select id="filterSelect">
+            <option value="all">All Tasks</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div id="taskList"></div>
+      </div>
+    </section>
+
+    <section id="heapView" class="view hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Min-Heap Visualization</h3>
+            <p>The smallest priority number stays at the root.</p>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="dot critical"></i> Critical (1)</span>
+          <span><i class="dot high"></i> High (2)</span>
+          <span><i class="dot medium"></i> Medium (3)</span>
+          <span><i class="dot low"></i> Low (4)</span>
+        </div>
+        <div id="fullHeap" class="heap-container"></div>
+        <div class="heap-actions">
+          <button class="primary-btn" id="getNextBtn">⚡ Get Next Task</button>
+          <button class="secondary-btn" id="rebuildHeapBtn">↻ Rebuild Heap</button>
+        </div>
+        <div class="operation-log">
+          <h3>Algorithm Activity</h3>
+          <div id="heapLog"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="completedView" class="view hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h3>Completed Tasks</h3>
+            <p>Look at what you've accomplished.</p>
+          </div>
+          <button class="secondary-btn" id="clearCompletedBtn">Clear Completed</button>
+        </div>
+        <div id="completedList"></div>
+      </div>
+    </section>
+
+    <section id="focusView" class="view hidden">
+      <div class="focus-panel panel">
+        <p class="eyebrow">FOCUS SESSION</p>
+        <h2>Focus on one thing.</h2>
+        <div id="focusTask">Select your next priority task.</div>
+        <div class="timer" id="timerDisplay">25:00</div>
+        <div class="timer-controls">
+          <button class="primary-btn" id="startTimerBtn">▶ Start</button>
+          <button class="secondary-btn" id="resetTimerBtn">↻ Reset</button>
+        </div>
+        <div class="panel focus-next">
+          <p>Next priority task</p>
+          <strong id="focusNext">No tasks yet</strong>
+          <button class="secondary-btn" id="focusSelectBtn">Choose task</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="analyticsView" class="view hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <p>Tasks Created</p>
+          <h2 id="analyticsTotal">0</h2>
+        </div>
+        <div class="stat-card">
+          <p>Tasks Completed</p>
+          <h2 id="analyticsCompleted">0</h2>
+        </div>
+        <div class="stat-card">
+          <p>Completion Rate</p>
+          <h2 id="analyticsRate">0%</h2>
+        </div>
+        <div class="stat-card">
+          <p>XP Earned</p>
+          <h2 id="analyticsXP">0</h2>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Priority Breakdown</h3>
+        <div id="priorityBreakdown"></div>
+      </div>
+    </section>
+
+    <footer>
+      TaskHeap · Built with a Min-Heap Priority Queue
+    </footer>
+  </main>
+</div>
+
+<!-- Task Modal -->
+<div class="modal-overlay hidden" id="taskModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Create Task</h2>
+      <button id="closeModalBtn" class="close-btn">×</button>
+    </div>
+
+    <form id="taskForm">
+      <input type="hidden" id="editTaskId">
+
+      <label for="taskTitle">Task title</label>
+      <input id="taskTitle" type="text" placeholder="What do you need to do?" required maxlength="100">
+
+      <label for="taskDescription">Description</label>
+      <textarea id="taskDescription" placeholder="Add some details..." rows="3"></textarea>
+
+      <div class="form-grid">
+        <div>
+          <label for="taskPriority">Priority</label>
+          <select id="taskPriority">
+            <option value="1">Critical</option>
+            <option value="2">High</option>
+            <option value="3" selected>Medium</option>
+            <option value="4">Low</option>
+          </select>
+        </div>
+        <div>
+          <label for="taskCategory">Category</label>
+          <select id="taskCategory">
+            <option>Study</option>
+            <option>Work</option>
+            <option>Personal</option>
+            <option>Project</option>
+            <option>Health</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="taskDeadline">Deadline</label>
+          <input id="taskDeadline" type="datetime-local">
+        </div>
+        <div>
+          <label for="taskDuration">Estimated time (minutes)</label>
+          <input id="taskDuration" type="number" min="1" value="30">
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-btn" id="cancelModalBtn">Cancel</button>
+        <button type="submit" class="primary-btn">Save Task</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
